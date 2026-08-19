@@ -1,0 +1,200 @@
+{# templates/core/base.html — bütün səhifələr üçün ortaq skelet #}
+{% load static %}<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Butterfly Travel{% endblock %}</title>
+  <meta name="description" content="{% block description %}Butterfly Travel — Bakıdan dünyaya uçuş axtarışı və sürətli viza dəstəyi. Qiymət üçün bir kliklə WhatsApp.{% endblock %}"/>
+  <link rel="icon" href="{% static 'core/logo.png' %}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'core/css/butterfly.css' %}"/>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+{# ══ NAVBAR ══ #}
+<nav class="nav">
+  <a href="{% url 'mainlanding' %}" class="nav-logo">
+    <img src="{% static 'core/logo.png' %}" alt="Butterfly Travel"/>
+    <span class="nav-name">Butterfly<small>Travel · Bakı</small></span>
+  </a>
+  <div class="nav-links" id="navLinks">
+    {% block nav_links %}
+    <a class="nav-a" href="{% url 'mainlanding' %}#how">Necə işləyir</a>
+    <a class="nav-a" href="{% url 'mainlanding' %}#destinations">Marşrutlar</a>
+    <a class="nav-a" href="{% url 'mainlanding' %}#contact">Əlaqə</a>
+    <a class="nav-a" href="{% url 'landing' %}">Uçuş axtar</a>
+    {% endblock %}
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="nav-visa" type="button" id="visaOpen"><span class="pulse"></span>Viza dəstəyi</button>
+    <button class="burger" type="button" id="burger" aria-label="Menyu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+{# ══ VİZA TİCKER — header mesajı ══ #}
+<div class="ticker" id="visaTicker" role="button" tabindex="0" aria-label="Viza dəstəyi haqqında">
+  <div class="ticker-track">
+    <div class="ticker-item">Viza almaq çətindir <i>✦</i> Bizim üçün yox <i>✦</i> Partnyorlarımız sayəsində ən sürətli viza həlli <i>✦</i> Səfirlik növbəsində itməyin <i>✦</i> Sənədlərinizi biz yığırıq <i>✦</i></div>
+    <div class="ticker-item" aria-hidden="true">Viza almaq çətindir <i>✦</i> Bizim üçün yox <i>✦</i> Partnyorlarımız sayəsində ən sürətli viza həlli <i>✦</i> Səfirlik növbəsində itməyin <i>✦</i> Sənədlərinizi biz yığırıq <i>✦</i></div>
+  </div>
+</div>
+
+{% block content %}{% endblock %}
+
+{# ══ FOOTER ══ #}
+<footer class="footer">
+  <div class="footer-in">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="{% static 'core/logo.png' %}" alt="Butterfly Travel"/>
+        <p>Bakıda fəaliyyət göstərən səyahət agentliyi. Uçuş axtarışı, viza dəstəyi və fərdi marşrut planlaması — hamısı bir yerdə.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Xidmətlər</h4>
+          <a href="{% url 'landing' %}">Uçuş axtarışı</a>
+          <a href="#" data-visa-open>Viza dəstəyi</a>
+          <a href="{% url 'mainlanding' %}#destinations">Populyar marşrutlar</a>
+        </div>
+        <div class="footer-col">
+          <h4>Şirkət</h4>
+          <a href="{% url 'mainlanding' %}#how">Necə işləyir</a>
+          <a href="{% url 'mainlanding' %}#contact">Əlaqə</a>
+          <a href="{% url 'mainlanding' %}">Ana səhifə</a>
+        </div>
+        <div class="footer-col">
+          <h4>Əlaqə</h4>
+          {% if settings and settings.office_phone %}<a href="tel:{{ settings.office_phone }}">{{ settings.office_phone }}</a>{% endif %}
+          {% if settings and settings.office_email %}<a href="mailto:{{ settings.office_email }}">{{ settings.office_email }}</a>{% endif %}
+          <a href="https://wa.me/{% if settings %}{{ settings.whatsapp_number }}{% else %}994125550000{% endif %}?text=Salam%2C%20m%C9%99lumat%20almaq%20ist%C9%99yir%C9%99m." target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bot">
+      <div class="footer-copy">© 2026 BUTTERFLY TRAVEL · BAKI, AZƏRBAYCAN · BÜTÜN HÜQUQLAR QORUNUR</div>
+      <div class="footer-dots">
+        <i style="background:var(--blue)"></i><i style="background:var(--yellow)"></i>
+        <i style="background:var(--red)"></i><i style="background:var(--green)"></i>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{# ══ VİZA MODALI ══ #}
+<div class="mback" id="visaModal">
+  <div class="modal visa-modal" role="dialog" aria-modal="true" aria-labelledby="visaTitle">
+    <div class="visa-top">
+      <div class="visa-stamp">VİZA</div>
+      <div class="visa-kicker">Butterfly Travel · Viza dəstəyi</div>
+      <h2 class="visa-title" id="visaTitle"><span id="visaType"></span><span class="cursor"></span></h2>
+    </div>
+    <div class="visa-body">
+      <p class="visa-line" data-vs="1"><b>Sənəd yığmaq, növbə tutmaq, anket doldurmaq</b> — çoxu elə burada dayanır. Ən çətin hissə səyahət deyil, ona icazə almaqdır.</p>
+      <ul class="visa-points">
+        <li class="visa-line" data-vs="2">Partnyor şəbəkəmiz sayəsində prosesi <b>sizin əvəzinizə</b> aparırıq.</li>
+        <li class="visa-line" data-vs="3">Sənəd siyahısından randevuya, anketdən təqdimata qədər — <b>hər addımda yanınızdayıq</b>.</li>
+        <li class="visa-line" data-vs="4">Hansı ölkə, hansı viza növü — <b>marşrutunuza uyğun</b> ən qısa yolu seçirik.</li>
+      </ul>
+      <p class="visa-line" data-vs="5">Nəticə sadədir: siz yalnız <b>çamadanınızı yığırsınız</b>.</p>
+      <div class="visa-actions">
+        <a class="btn btn-wa visa-line" data-vs="6"
+           href="https://wa.me/{% if settings %}{{ settings.whatsapp_number }}{% else %}994125550000{% endif %}?text=Salam%2C%20viza%20d%C9%99st%C9%99yi%20bar%C9%99d%C9%99%20m%C9%99lumat%20almaq%20ist%C9%99yir%C9%99m."
+           target="_blank" rel="noopener">
+          Viza üçün yazın
+        </a>
+        <button class="btn btn-paper visa-line" data-vs="6" type="button" id="visaClose">Sonra</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════ ORTAQ JS ════════ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ── Mobil menyu ── */
+  var burger = $('burger'), navLinks = $('navLinks');
+  if (burger) burger.addEventListener('click', function () { navLinks.classList.toggle('open'); });
+
+  /* ── Viza modalı ── */
+  var VISA_KEY = 'bf_visa_seen';
+  var TITLE = 'Viza almaq çətindir. Bizim üçün yox.';
+  var modal = $('visaModal'), typeEl = $('visaType');
+  var typed = false, timer = null;
+
+  function typeTitle() {
+    if (typed || !typeEl) return;
+    typed = true;
+    typeEl.textContent = '';
+    var i = 0;
+    var caret = modal.querySelector('.cursor');
+    (function step() {
+      if (i > TITLE.length) {
+        if (caret) setTimeout(function () { caret.style.display = 'none'; }, 900);
+        return;
+      }
+      typeEl.textContent = TITLE.slice(0, i++);
+      timer = setTimeout(step, i < 26 ? 42 : 30);
+    })();
+  }
+
+  function revealLines() {
+    var lines = modal.querySelectorAll('.visa-line');
+    lines.forEach(function (el) {
+      var s = parseInt(el.dataset.vs || '1', 10);
+      el.style.animationDelay = (1.0 + s * 0.16) + 's';
+      el.classList.add('in');
+    });
+  }
+
+  function openVisa() {
+    if (!modal) return;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    typeTitle();
+    revealLines();
+    try { sessionStorage.setItem(VISA_KEY, '1'); } catch (e) {}
+  }
+
+  function closeVisa() {
+    if (!modal) return;
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    if (timer) clearTimeout(timer);
+  }
+
+  if (modal) {
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeVisa(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeVisa();
+    });
+    if ($('visaClose')) $('visaClose').addEventListener('click', closeVisa);
+    if ($('visaOpen')) $('visaOpen').addEventListener('click', openVisa);
+    if ($('visaTicker')) {
+      $('visaTicker').addEventListener('click', openVisa);
+      $('visaTicker').addEventListener('keydown', function (e) { if (e.key === 'Enter') openVisa(); });
+    }
+    document.querySelectorAll('[data-visa-open]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); openVisa(); });
+    });
+
+    /* Səhifə tam yükləndikdən ~1.6s sonra bir dəfə avtomatik açılır */
+    var seen = false;
+    try { seen = sessionStorage.getItem(VISA_KEY) === '1'; } catch (e) {}
+    if (!seen) {
+      window.addEventListener('load', function () { setTimeout(openVisa, 1600); });
+    }
+  }
+
+  window.butterflyOpenVisa = openVisa;
+})();
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>
