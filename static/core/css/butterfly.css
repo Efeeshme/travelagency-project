@@ -269,11 +269,6 @@ img { max-width: 100%; }
   font-size: clamp(2.7rem, 7.4vw, 5.6rem);
   line-height: .9; letter-spacing: -.035em; text-transform: uppercase;
 }
-.display .out {
-  color: transparent;
-  -webkit-text-stroke: 2px rgba(242,237,227,.92);
-  paint-order: stroke fill;
-}
 .display .blue { color: var(--blue); }
 .display .yel  { color: var(--yellow); }
 .display .serifish { font-stretch: 90%; font-weight: 400; text-transform: none; letter-spacing: -.02em; }
