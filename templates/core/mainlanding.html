@@ -308,8 +308,9 @@
     if (d.img) document.getElementById('destModalImg').querySelector('img').src = d.img;
     document.getElementById('destModalBadge').textContent = d.originCity + ' → ' + d.city;
     document.getElementById('destModalTitle').textContent = d.city;
-    document.getElementById('destModalPrice').innerHTML = d.price
-      ? 'başlayaraq <b>' + d.price + ' ' + d.currency + '</b>'
+    var price = (d.price || '').replace(/\.00$/, '');
+    document.getElementById('destModalPrice').innerHTML = price
+      ? 'başlayaraq <b>' + price + ' ' + d.currency + '</b>'
       : 'Qiymət <b>WhatsApp</b> ilə verilir';
     document.getElementById('destModalDesc').textContent = d.desc || '';
     document.getElementById('destModalSearch').href =

@@ -483,8 +483,9 @@ function bindIataLinks() {
     if (d.img) box.querySelector("img").src = d.img;
     $("destModalBadge").textContent = d.originCity + " → " + d.city;
     $("destModalTitle").textContent = d.city;
-    $("destModalPrice").innerHTML = d.price
-      ? "başlayaraq <b>" + esc(d.price) + " " + esc(d.currency) + "</b>"
+    var price = (d.price || "").replace(/\.00$/, "");
+    $("destModalPrice").innerHTML = price
+      ? "başlayaraq <b>" + esc(price) + " " + esc(d.currency) + "</b>"
       : "Qiymət <b>WhatsApp</b> ilə verilir";
     $("destModalDesc").textContent = d.desc || "";
     modal.classList.add("open");
