@@ -40,7 +40,7 @@
     <div class="sc-body">
       <div class="sc-grid">
         <div class="fg">
-          <label class="fg-lbl" for="origin">Haradan <button class="iata-lnk" type="button" data-iata>Kodlar ↗</button></label>
+          <label class="fg-lbl" for="origin">Haradan <button class="iata-lnk" type="button" data-iata="origin">Kodlar ↗</button></label>
           <input class="fi mono" id="origin" maxlength="3" placeholder="GYD" autocomplete="off" spellcheck="false"/>
           <div class="fe" id="err-origin"></div>
         </div>
@@ -48,7 +48,7 @@
         <button class="swap" type="button" id="swapBtn" title="Yerini dəyiş" aria-label="Marşrutu tərsinə çevir">⇄</button>
 
         <div class="fg">
-          <label class="fg-lbl" for="destination">Haraya <button class="iata-lnk" type="button" data-iata>Kodlar ↗</button></label>
+          <label class="fg-lbl" for="destination">Haraya <button class="iata-lnk" type="button" data-iata="destination">Kodlar ↗</button></label>
           <input class="fi mono" id="destination" maxlength="3" placeholder="IST" autocomplete="off" spellcheck="false"/>
           <div class="fe" id="err-destination"></div>
         </div>
@@ -199,7 +199,7 @@
 <div class="mback" id="iataModal">
   <div class="modal iata-modal" role="dialog" aria-modal="true">
     <div class="mh">
-      <span class="mh-t">IATA hava limanı kodları</span>
+      <span class="mh-t">IATA kodları — <b id="iataTarget">haradan</b> sahəsi doldurulacaq</span>
       <button class="mx" type="button" id="closeIata">Bağla</button>
     </div>
     <div class="ms"><input id="iataSearch" class="fi" placeholder="Axtarış: şəhər, kod (məs: IST, Bakı, London)" autocomplete="off"/></div>
@@ -232,6 +232,60 @@ const IATA = [
   {code:"DEL",city:"Dehli",airport:"Indira Gandhi",country:"Hindistan"},{code:"BOM",city:"Mumbai",airport:"Chhatrapati Shivaji",country:"Hindistan"},{code:"PVG",city:"Şanxay",airport:"Pudonq",country:"Çin"},{code:"HKG",city:"Honq Konq",airport:"Honq Konq",country:"Honq Konq"},{code:"ICN",city:"Seul",airport:"İnchon",country:"Cənubi Koreya"},{code:"NRT",city:"Tokio",airport:"Narita",country:"Yaponiya"},{code:"SIN",city:"Sinqapur",airport:"Changi",country:"Sinqapur"},{code:"BKK",city:"Banqkok",airport:"Suvarnabhumi",country:"Tailand"},{code:"HKT",city:"Phuket",airport:"Phuket",country:"Tailand"},{code:"KUL",city:"Kuala Lumpur",airport:"KLIA",country:"Malayziya"},{code:"DPS",city:"Bali",airport:"Ngurah Rai",country:"İndoneziya"},
   {code:"JFK",city:"Nyu York",airport:"John F. Kennedy",country:"ABŞ"},{code:"LAX",city:"Los-Anceles",airport:"Los Angeles",country:"ABŞ"},{code:"ORD",city:"Çikaqo",airport:"O'Hare",country:"ABŞ"},{code:"ATL",city:"Atlanta",airport:"Hartsfield-Jackson",country:"ABŞ"},{code:"MIA",city:"Mayami",airport:"Miami",country:"ABŞ"},{code:"SFO",city:"San Fransisko",airport:"San Francisco",country:"ABŞ"},{code:"YYZ",city:"Toronto",airport:"Pearson",country:"Kanada"},
   {code:"GRU",city:"San Paulo",airport:"Guarulhos",country:"Braziliya"},{code:"SYD",city:"Sidney",airport:"Kingsford Smith",country:"Avstraliya"},{code:"MEL",city:"Melburn",airport:"Tullamarine",country:"Avstraliya"},
+  /* ── Əlavə populyar istiqamətlər ── */
+  {code:"KUT",city:"Kutaisi",airport:"Kutaisi",country:"Gürcüstan"},
+  {code:"NQZ",city:"Astana",airport:"Nursultan Nazarbayev (yeni kod)",country:"Qazaxıstan"},
+  {code:"FRU",city:"Bişkek",airport:"Manas",country:"Qırğızıstan"},
+  {code:"SKD",city:"Səmərqənd",airport:"Səmərqənd",country:"Özbəkistan"},
+  {code:"AER",city:"Soçi",airport:"Soçi",country:"Rusiya"},
+  {code:"VKO",city:"Moskva",airport:"Vnukovo",country:"Rusiya"},
+  {code:"IKA",city:"Tehran",airport:"İmam Xomeyni",country:"İran"},
+  {code:"MHD",city:"Məşhəd",airport:"Məşhəd",country:"İran"},
+  {code:"AMM",city:"Amman",airport:"Kraliça Aliya",country:"İordaniya"},
+  {code:"BEY",city:"Beyrut",airport:"Rafiq Hariri",country:"Livan"},
+  {code:"TLV",city:"Tel-Əviv",airport:"Ben Qurion",country:"İsrail"},
+  {code:"DMM",city:"Dəmmam",airport:"Kral Fəhd",country:"Səudiyyə Ərəbistanı"},
+  {code:"PRG",city:"Praqa",airport:"Vaclav Havel",country:"Çexiya"},
+  {code:"ZAG",city:"Zaqreb",airport:"Franjo Tuđman",country:"Xorvatiya"},
+  {code:"SPU",city:"Split",airport:"Split",country:"Xorvatiya"},
+  {code:"DBV",city:"Dubrovnik",airport:"Dubrovnik",country:"Xorvatiya"},
+  {code:"SZG",city:"Zalsburq",airport:"W. A. Mozart",country:"Avstriya"},
+  {code:"NCE",city:"Nitsa",airport:"Côte d'Azur",country:"Fransa"},
+  {code:"MRS",city:"Marsel",airport:"Provence",country:"Fransa"},
+  {code:"LYS",city:"Lion",airport:"Saint-Exupéry",country:"Fransa"},
+  {code:"LIS",city:"Lissabon",airport:"Humberto Delgado",country:"Portuqaliya"},
+  {code:"OPO",city:"Porto",airport:"Francisco Sá Carneiro",country:"Portuqaliya"},
+  {code:"FNC",city:"Funşal",airport:"Cristiano Ronaldo (Madeyra)",country:"Portuqaliya"},
+  {code:"NAP",city:"Neapol",airport:"Capodichino",country:"İtaliya"},
+  {code:"CTA",city:"Katanya",airport:"Fontanarossa",country:"İtaliya"},
+  {code:"PMI",city:"Palma de Mayorka",airport:"Son Sant Joan",country:"İspaniya"},
+  {code:"IBZ",city:"İbiza",airport:"İbiza",country:"İspaniya"},
+  {code:"VLC",city:"Valensiya",airport:"Valensiya",country:"İspaniya"},
+  {code:"CFU",city:"Korfu",airport:"Ioannis Kapodistrias",country:"Yunanıstan"},
+  {code:"JTR",city:"Santorini",airport:"Santorini",country:"Yunanıstan"},
+  {code:"SKG",city:"Selanik",airport:"Makedoniya",country:"Yunanıstan"},
+  {code:"CPH",city:"Kopenhagen",airport:"Kastrup",country:"Danimarka"},
+  {code:"HEL",city:"Helsinki",airport:"Vantaa",country:"Finlandiya"},
+  {code:"RIX",city:"Riqa",airport:"Riqa",country:"Latviya"},
+  {code:"VNO",city:"Vilnüs",airport:"Vilnüs",country:"Litva"},
+  {code:"TLL",city:"Tallin",airport:"Lennart Meri",country:"Estoniya"},
+  {code:"BRU",city:"Brüssel",airport:"Zaventem",country:"Belçika"},
+  {code:"DUB",city:"Dublin",airport:"Dublin",country:"İrlandiya"},
+  {code:"KRK",city:"Krakov",airport:"Ioann Pavel II",country:"Polşa"},
+  {code:"SOF",city:"Sofiya",airport:"Sofiya",country:"Bolqarıstan"},
+  {code:"OTP",city:"Buxarest",airport:"Henri Coandă",country:"Rumıniya"},
+  {code:"BEG",city:"Belqrad",airport:"Nikola Tesla",country:"Serbiya"},
+  {code:"TIA",city:"Tirana",airport:"Ana Tereza",country:"Albaniya"},
+  {code:"MLE",city:"Male",airport:"Velana",country:"Maldiv adaları"},
+  {code:"CMB",city:"Kolombo",airport:"Bandaranaike",country:"Şri-Lanka"},
+  {code:"KTM",city:"Katmandu",airport:"Tribhuvan",country:"Nepal"},
+  {code:"SGN",city:"Ho Şi Min",airport:"Tan Son Nhat",country:"Vyetnam"},
+  {code:"PEK",city:"Pekin",airport:"Capital",country:"Çin"},
+  {code:"TPE",city:"Taybey",airport:"Taoyuan",country:"Tayvan"},
+  {code:"ZNZ",city:"Zənzibar",airport:"A. A. Karume",country:"Tanzaniya"},
+  {code:"RAK",city:"Mərakeş",airport:"Menara",country:"Mərakeş"},
+  {code:"CUN",city:"Kankun",airport:"Kankun",country:"Meksika"},
+  {code:"LAS",city:"Las-Veqas",airport:"Harry Reid",country:"ABŞ"},
 ];
 
 let lastFocus = "origin", lastQuery = null, curTab = "one";
@@ -438,8 +492,12 @@ function clearForm() {
   setTab("one");
 }
 
-/* ── IATA modalı ── */
-function openIata() {
+/* ── IATA modalı ──
+   target: "origin" | "destination" — hansı sahənin doldurulacağı.
+   Verilməzsə son fokuslanan sahə istifadə olunur. */
+function openIata(target) {
+  if (target === "origin" || target === "destination") lastFocus = target;
+  $("iataTarget").textContent = lastFocus === "destination" ? "haraya" : "haradan";
   $("iataModal").classList.add("open");
   document.body.style.overflow = "hidden";
   $("iataSearch").value = "";
@@ -450,23 +508,40 @@ function closeIata() {
   $("iataModal").classList.remove("open");
   document.body.style.overflow = "";
 }
+function pickIata(code) {
+  const field = lastFocus === "destination" ? "destination" : "origin";
+  const el = $(field);
+  el.value = code;
+  el.classList.remove("err");
+  const e = $("err-" + field); if (e) e.textContent = "";
+  closeIata();
+  /* Haradan seçildi və haraya boşdursa — növbəti sahəyə keç */
+  if (field === "origin" && !$("destination").value) {
+    lastFocus = "destination";
+    $("destination").focus();
+  } else {
+    el.focus();
+  }
+}
 function renderIata(list) {
   const tb = $("iataTbody");
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="3" style="padding:22px;text-align:center;color:var(--muted)">Nəticə tapılmadı</td></tr>`;
+    return;
+  }
   tb.innerHTML = list.map(x =>
-    `<tr><td><button class="ip mono" data-code="${x.code}">${x.code}</button></td><td><b>${x.city}</b> — ${x.airport}</td><td>${x.country}</td></tr>`
+    `<tr class="iata-row" data-code="${x.code}"><td><span class="ip mono">${x.code}</span></td><td><b>${x.city}</b> — ${x.airport}</td><td>${x.country}</td></tr>`
   ).join("");
-  tb.querySelectorAll("[data-code]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      $(lastFocus === "destination" ? "destination" : "origin").value = btn.dataset.code;
-      closeIata();
-    });
+  /* Bütün sətir klikləniləndir — yalnız kod düyməsi deyil */
+  tb.querySelectorAll(".iata-row").forEach(tr => {
+    tr.addEventListener("click", () => pickIata(tr.dataset.code));
   });
 }
 function bindIataLinks() {
   document.querySelectorAll("[data-iata]").forEach(el => {
     if (el.dataset.bound) return;
     el.dataset.bound = "1";
-    el.addEventListener("click", openIata);
+    el.addEventListener("click", () => openIata(el.dataset.iata));
   });
 }
 

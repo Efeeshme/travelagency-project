@@ -9,7 +9,7 @@
   <link rel="icon" href="{% static 'core/logo.png' %}"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="{% static 'core/css/butterfly.css' %}"/>
   {% block head_extra %}{% endblock %}
 </head>
@@ -38,8 +38,8 @@
 {# ══ VİZA TİCKER — header mesajı ══ #}
 <div class="ticker" id="visaTicker" role="button" tabindex="0" aria-label="Viza dəstəyi haqqında">
   <div class="ticker-track">
-    <div class="ticker-item">Viza almaq çətindir <i>✦</i> Bizim üçün yox <i>✦</i> Partnyorlarımız sayəsində ən sürətli viza həlli <i>✦</i> Səfirlik növbəsində itməyin <i>✦</i> Sənədlərinizi biz yığırıq <i>✦</i></div>
-    <div class="ticker-item" aria-hidden="true">Viza almaq çətindir <i>✦</i> Bizim üçün yox <i>✦</i> Partnyorlarımız sayəsində ən sürətli viza həlli <i>✦</i> Səfirlik növbəsində itməyin <i>✦</i> Sənədlərinizi biz yığırıq <i>✦</i></div>
+    <div class="ticker-item">Vizanı hamıdan tez alırıq <i>✦</i> Fransa · Çexiya · Avstriya · Xorvatiya randevuları <i>✦</i> Münasib qiymətə <i>✦</i> Növbədə gözləməyin <i>✦</i></div>
+    <div class="ticker-item" aria-hidden="true">Vizanı hamıdan tez alırıq <i>✦</i> Fransa · Çexiya · Avstriya · Xorvatiya randevuları <i>✦</i> Münasib qiymətə <i>✦</i> Növbədə gözləməyin <i>✦</i></div>
   </div>
 </div>
 
@@ -93,13 +93,13 @@
       <h2 class="visa-title" id="visaTitle"><span id="visaType"></span><span class="cursor"></span></h2>
     </div>
     <div class="visa-body">
-      <p class="visa-line" data-vs="1"><b>Sənəd yığmaq, növbə tutmaq, anket doldurmaq</b> — çoxu elə burada dayanır. Ən çətin hissə səyahət deyil, ona icazə almaqdır.</p>
+      <p class="visa-line" data-vs="1">Ən çətin hissə sənəd yığmaq deyil — <b>randevu tapmaqdır</b>. Partnyorlarımız sayəsində biz növbəyə hamıdan əvvəl girə bilirik.</p>
       <ul class="visa-points">
-        <li class="visa-line" data-vs="2">Partnyor şəbəkəmiz sayəsində prosesi <b>sizin əvəzinizə</b> aparırıq.</li>
-        <li class="visa-line" data-vs="3">Sənəd siyahısından randevuya, anketdən təqdimata qədər — <b>hər addımda yanınızdayıq</b>.</li>
-        <li class="visa-line" data-vs="4">Hansı ölkə, hansı viza növü — <b>marşrutunuza uyğun</b> ən qısa yolu seçirik.</li>
+        <li class="visa-line" data-vs="2"><b>Fransa, Çexiya, Avstriya və Xorvatiya</b> üçün randevunu biz tuturuq.</li>
+        <li class="visa-line" data-vs="3">Sənəd siyahısından anketə qədər bütün prosesi sizin əvəzinizə aparırıq.</li>
+        <li class="visa-line" data-vs="4">Hamısı <b>münasib qiymətə</b> — gizli ödəniş yoxdur.</li>
       </ul>
-      <p class="visa-line" data-vs="5">Nəticə sadədir: siz yalnız <b>çamadanınızı yığırsınız</b>.</p>
+      <p class="visa-line" data-vs="5">Siz yalnız <b>çamadanınızı yığırsınız</b>.</p>
       <div class="visa-actions">
         <a class="btn btn-wa visa-line" data-vs="6"
            href="https://wa.me/{% if settings %}{{ settings.whatsapp_number }}{% else %}994125550000{% endif %}?text=Salam%2C%20viza%20d%C9%99st%C9%99yi%20bar%C9%99d%C9%99%20m%C9%99lumat%20almaq%20ist%C9%99yir%C9%99m."
@@ -123,7 +123,7 @@
 
   /* ── Viza modalı ── */
   var VISA_KEY = 'bf_visa_seen';
-  var TITLE = 'Viza almaq çətindir. Bizim üçün yox.';
+  var TITLE = 'Vizanı hamıdan tez alırıq.';
   var modal = $('visaModal'), typeEl = $('visaType');
   var typed = false, timer = null;
 
