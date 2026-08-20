@@ -2,12 +2,34 @@
 import logging
 from datetime import date
 from urllib.parse import quote
+from django.core.cache import caches
 from django.http import JsonResponse
 from django_ratelimit.decorators import ratelimit
 from .services import DuffelService
 from core.models import SiteSettings
 
 logger = logging.getLogger(__name__)
+
+# Keş açarının versiyası — normalize_offers strukturu dəyişəndə artır,
+# köhnə keş avtomatik etibarsız olsun.
+CACHE_VERSION = "v1"
+
+
+def _cache_key(
+    origin: str,
+    destination: str,
+    departure_date: str,
+    return_date: str | None,
+    adults: int,
+) -> str:
+    return "duffel:%s:%s:%s:%s:%s:%s" % (
+        CACHE_VERSION,
+        origin,
+        destination,
+        departure_date,
+        return_date or "-",
+        adults,
+    )
 
 
 def _get_whatsapp_number() -> str:
@@ -113,20 +135,39 @@ def search_flights(request):
         )
 
     wa = _whatsapp_url(origin, destination, departure_date, return_date, adults)
+    cache_key = _cache_key(origin, destination, departure_date, return_date, adults)
+    flight_cache = caches["flights"]
 
     try:
-        payload = svc.search_offers(
-            origin=origin,
-            destination=destination,
-            departure_date=departure_date,
-            return_date=return_date,
-            adults=adults,
-            max_results=10,
+        offers = flight_cache.get(cache_key)
+        from_cache = offers is not None
+
+        if not from_cache:
+            payload = svc.search_offers(
+                origin=origin,
+                destination=destination,
+                departure_date=departure_date,
+                return_date=return_date,
+                adults=adults,
+                max_results=10,
+            )
+            offers = svc.normalize_offers(payload)
+            # Boş nəticə də keşlənir — eyni marşrut üçün Duffel-i təkrar yormasın.
+            flight_cache.set(cache_key, offers)
+
+        logger.info(
+            "search %s->%s %s cache=%s offers=%d",
+            origin,
+            destination,
+            departure_date,
+            "HIT" if from_cache else "MISS",
+            len(offers),
         )
-        offers = svc.normalize_offers(payload)
+
         return JsonResponse(
             {
                 "mode": "duffel",
+                "cached": from_cache,
                 "query": {
                     "origin": origin,
                     "destination": destination,

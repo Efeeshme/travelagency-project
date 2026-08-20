@@ -104,6 +104,25 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Duffel Flights API (axtarış). Token prefiksi test/live rejimini müəyyən edir.
 DUFFEL_API_KEY = config("DUFFEL_API_KEY", default="")
 
+# Eyni marşrut+tarix üçün təkrar axtarışlar keşlənir — Duffel-ə gedən
+# sorğuların sayını (və hesabı) azaldır. Saniyə ilə.
+FLIGHT_CACHE_TTL = config("FLIGHT_CACHE_TTL", default=1800, cast=int)
+
+# 'default' rate limiting üçündür (TOXUNMA), 'flights' uçuş nəticələri üçün.
+# Ayrı saxlanılır ki, böyük nəticə obyektləri rate limit sayğaclarını sıxışdırmasın.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "ratelimit",
+    },
+    "flights": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "flight-search",
+        "TIMEOUT": FLIGHT_CACHE_TTL,
+        "OPTIONS": {"MAX_ENTRIES": 500, "CULL_FREQUENCY": 4},
+    },
+}
+
 
 # Security (production only)
 # Security (production only)

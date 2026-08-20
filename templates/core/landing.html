@@ -364,8 +364,10 @@ async function search(forced) {
     const ct = res.headers.get("content-type") || "";
     const pay = ct.includes("application/json") ? await res.json() : { mode: "error", error: `HTTP ${res.status}` };
 
-    if (res.status === 429) {
-      renderErr("Saatlıq axtarış limitinə çatdınız. Bir az sonra yenidən cəhd edin — və ya birbaşa WhatsApp-da yazın.");
+    /* django-ratelimit blokda 403 qaytarır (Ratelimited → PermissionDenied),
+       429 deyil. Hər ikisini limit kimi qəbul edirik. */
+    if (res.status === 429 || res.status === 403) {
+      renderErr("Saatlıq axtarış limitinə çatdınız. Bir az gözləyin — və ya birbaşa WhatsApp-da yazın, dərhal cavab verək.", false, true);
     } else if (res.status === 400) {
       const err = pay?.error || "";
       if (err.includes("Missing")) { fErr("origin","Zəruridir"); fErr("destination","Zəruridir"); fErr("departure_date","Zəruridir"); }
@@ -391,11 +393,17 @@ function renderSkel() {
   ).join("");
 }
 
-function renderErr(msg, canRetry = false) {
+function renderErr(msg, canRetry = false, limited = false) {
+  const wa = document.querySelector(".wa-band");
   $("results").innerHTML =
-    `<div class="state err"><div class="state-ico">⚠</div><div class="state-t">Alınmadı</div><div class="state-s">${esc(msg)}</div>
-     <div class="state-acts">${canRetry ? `<button class="btn btn-ink" onclick="if(lastQuery)search(lastQuery)">Yenidən cəhd et</button>` : ""}
-     <button class="btn btn-paper" data-iata type="button">IATA kodları</button></div></div>`;
+    `<div class="state err"><div class="state-ico">${limited ? "⏳" : "⚠"}</div>
+     <div class="state-t">${limited ? "Bir az gözləyin" : "Alınmadı"}</div>
+     <div class="state-s">${esc(msg)}</div>
+     <div class="state-acts">
+       ${canRetry ? `<button class="btn btn-ink" onclick="if(lastQuery)search(lastQuery)">Yenidən cəhd et</button>` : ""}
+       ${limited && wa ? `<a class="btn btn-wa" href="${esc(wa.getAttribute("href"))}" target="_blank" rel="noopener">WhatsApp-da yazın</a>`
+                       : `<button class="btn btn-paper" data-iata type="button">IATA kodları</button>`}
+     </div></div>`;
   bindIataLinks();
 }
 
