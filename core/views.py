@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.shortcuts import render
 from .models import PopularDestination, SiteSettings
 
@@ -16,6 +17,7 @@ def mainlanding(request):
     return render(request, "core/mainlanding.html", {
         "settings": settings_obj,
         "destinations": destinations,
+        "flight_search_enabled": settings.FLIGHT_SEARCH_ENABLED,
     })
 
 
@@ -26,4 +28,5 @@ def landing(request):
     return render(request, "core/landing.html", {
         "settings": settings_obj,
         "destinations": destinations,
+        "flight_search_enabled": settings.FLIGHT_SEARCH_ENABLED,
     })

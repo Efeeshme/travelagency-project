@@ -33,6 +33,7 @@
 
 <div class="search-wrap" id="searchCard">
   <div class="search-card rise d3">
+    {% if flight_search_enabled %}
     <div class="sc-tabs">
       <button class="sct on" type="button" id="tab-one">✈ Bir istiqamət</button>
       <button class="sct" type="button" id="tab-rt">⇄ Gedib-gəlmə</button>
@@ -77,6 +78,22 @@
         <span class="sc-note">Bütün vaxtlar yerli hava limanı vaxtıdır · <kbd>Enter</kbd> ilə axtarın</span>
       </div>
     </div>
+    {% else %}
+    <div class="paused-box">
+      <span class="paused-stamp">Hazırda aktiv deyil</span>
+      <h2 class="paused-title">Onlayn uçuş axtarışı hazırda aktiv deyil</h2>
+      <p class="paused-desc">
+        Marşrut və uçuş müsaitliyi axtarışı müvəqqəti olaraq dayandırılıb.
+        İstədiyiniz ölkə, istiqamət və tarixi birbaşa WhatsApp-da yazın — sizin üçün yoxlayaq.
+      </p>
+      <div class="paused-acts">
+        <a class="btn btn-wa btn-lg"
+           href="https://wa.me/{% if settings %}{{ settings.whatsapp_number }}{% else %}994125550000{% endif %}?text=Salam%2C%20u%C3%A7u%C5%9F%20m%C3%BCsaitliyi%20v%C9%99%20qiym%C9%99t%20bar%C9%99d%C9%99%20m%C9%99lumat%20almaq%20ist%C9%99yir%C9%99m."
+           target="_blank" rel="noopener">WhatsApp-da yazın</a>
+        <a class="btn btn-paper" href="{% url 'mainlanding' %}">Ana səhifəyə qayıt</a>
+      </div>
+    </div>
+    {% endif %}
   </div>
 </div>
 
@@ -137,8 +154,18 @@
         </div>
       </article>
       {% empty %}
-      <div class="card" style="padding:34px;grid-column:1/-1;text-align:center">
-        <p style="font-size:14px;color:var(--ink-2)">Marşrutlar admin panelindən əlavə edilir.</p>
+      <div class="paused-box paused-card">
+        <span class="paused-stamp">Hazırda aktiv deyil</span>
+        <h3 class="paused-title">Populyar marşrutlar hazırda aktiv deyil</h3>
+        <p class="paused-desc">
+          Yeni istiqamətlər və xüsusi təkliflər tezliklə burada paylaşılacaq.
+          İstədiyiniz ölkə və ya marşrut barədə məlumat üçün birbaşa WhatsApp-da yaza bilərsiniz.
+        </p>
+        <div class="paused-acts">
+          <a class="btn btn-wa"
+             href="https://wa.me/{% if settings %}{{ settings.whatsapp_number }}{% else %}994125550000{% endif %}?text=Salam%2C%20mar%C5%9Frutlar%20bar%C9%99d%C9%99%20m%C9%99lumat%20almaq%20ist%C9%99yir%C9%99m."
+             target="_blank" rel="noopener">WhatsApp-da yazın</a>
+        </div>
       </div>
       {% endfor %}
     </div>
@@ -596,6 +623,7 @@ function bindIataLinks() {
 
 /* ── Başlanğıc ── */
 document.addEventListener("DOMContentLoaded", () => {
+  if (!$("departure_date")) return;
   const d = new Date(); d.setDate(d.getDate() + 1);
   $("departure_date").value = d.toISOString().slice(0, 10);
   $("departure_date").min = d.toISOString().slice(0, 10);

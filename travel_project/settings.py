@@ -52,8 +52,24 @@ TEMPLATES = [
 WSGI_APPLICATION = "travel_project.wsgi.application"
 
 # Database
-DATABASE_URL = config("DATABASE_URL", default=f"sqlite:///{BASE_DIR}/db.sqlite3")
-DATABASES = {"default": dj_database_url.parse(DATABASE_URL)}
+DATABASE_URL = (
+    config("DATABASE_URL", default="").strip()
+    or f"sqlite:///{BASE_DIR}/db.sqlite3"
+)
+IS_POSTGRES = DATABASE_URL.startswith(("postgres://", "postgresql://"))
+DATABASES = {
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=300 if IS_POSTGRES else 0,
+        conn_health_checks=IS_POSTGRES,
+        ssl_require=IS_POSTGRES,
+    )
+}
+if IS_POSTGRES:
+    # Neon pooled (-pooler / PgBouncer) transaction pooling uyumluluğu
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES["default"].setdefault("OPTIONS", {})
+    DATABASES["default"]["OPTIONS"].setdefault("connect_timeout", 15)
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -79,13 +95,6 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # Media files - DigitalOcean Spaces
 USE_SPACES = config("USE_SPACES", default=False, cast=bool)
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
-
-if USE_SPACES:
-    # Buraya Spaces/S3 ayarlarını ekleyeceksin (şimdilik kapalı kalsın)
-    pass
-
 if USE_SPACES:
     AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID")
     AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY")
@@ -103,6 +112,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Duffel Flights API (axtarış). Token prefiksi test/live rejimini müəyyən edir.
 DUFFEL_API_KEY = config("DUFFEL_API_KEY", default="")
+FLIGHT_SEARCH_ENABLED = config("FLIGHT_SEARCH_ENABLED", default=False, cast=bool)
 
 # Eyni marşrut+tarix üçün təkrar axtarışlar keşlənir — Duffel-ə gedən
 # sorğuların sayını (və hesabı) azaldır. Saniyə ilə.
@@ -125,7 +135,6 @@ CACHES = {
 
 
 # Security (production only)
-# Security (production only)
 if DEBUG:
     SECURE_SSL_REDIRECT = False
     SESSION_COOKIE_SECURE = False
@@ -140,8 +149,32 @@ else:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+# DigitalOcean App Platform / Cloudflare reverse proxy headers & CSRF origins
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+def _default_csrf_trusted_origins(hosts):
+    origins = []
+    for host in hosts:
+        host = host.strip()
+        if not host or host in ("127.0.0.1", "localhost", "*"):
+            continue
+        if host.startswith("."):
+            origins.append(f"https://*{host}")
+        else:
+            origins.append(f"https://{host}")
+    return ",".join(origins)
+
+
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default=_default_csrf_trusted_origins(ALLOWED_HOSTS),
+    cast=Csv(),
+)
+
 # Custom admin URL (security)
-ADMIN_URL = config("ADMIN_URL", default="secret-admin")
+ADMIN_URL = config("ADMIN_URL", default="secret-admin").strip("/") or "secret-admin"
 
 # Logging
 LOGGING = {
@@ -164,6 +197,11 @@ LOGGING = {
         "level": "WARNING",
     },
     "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
         "flights": {
             "handlers": ["console"],
             "level": "INFO",
@@ -171,4 +209,3 @@ LOGGING = {
         },
     },
 }
-USE_X_FORWARDED_HOST = True

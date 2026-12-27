@@ -2,6 +2,7 @@
 import logging
 from datetime import date
 from urllib.parse import quote
+from django.conf import settings
 from django.core.cache import caches
 from django.http import JsonResponse
 from django_ratelimit.decorators import ratelimit
@@ -61,6 +62,17 @@ def _whatsapp_url(
 def search_flights(request):
     if request.method != "GET":
         return JsonResponse({"mode": "error", "error": "GET only"}, status=405)
+
+    if not settings.FLIGHT_SEARCH_ENABLED:
+        return JsonResponse(
+            {
+                "mode": "disabled",
+                "error": "Onlayn uçuş axtarışı hazırda aktiv deyil.",
+                "offers": [],
+                "whatsapp_url": "",
+            },
+            status=503,
+        )
 
     origin = request.GET.get("origin", "").strip().upper()
     destination = request.GET.get("destination", "").strip().upper()

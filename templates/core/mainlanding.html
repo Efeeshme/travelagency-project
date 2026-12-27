@@ -212,15 +212,27 @@
         </div>
       </article>
       {% empty %}
-      <div class="card" style="padding:34px;grid-column:1/-1;text-align:center">
-        <p style="font-size:14px;color:var(--ink-2)">Marşrutlar admin panelindən əlavə edilir.</p>
+      <div class="paused-box paused-card">
+        <span class="paused-stamp">Hazırda aktiv deyil</span>
+        <h3 class="paused-title">Populyar marşrutlar hazırda aktiv deyil</h3>
+        <p class="paused-desc">
+          Yeni istiqamətlər və xüsusi təkliflər tezliklə burada paylaşılacaq.
+          İstədiyiniz ölkə və ya marşrut barədə məlumat üçün birbaşa WhatsApp-da yaza bilərsiniz.
+        </p>
+        <div class="paused-acts">
+          <a class="btn btn-wa"
+             href="https://wa.me/{% if settings %}{{ settings.whatsapp_number }}{% else %}994125550000{% endif %}?text=Salam%2C%20mar%C5%9Frutlar%20bar%C9%99d%C9%99%20m%C9%99lumat%20almaq%20ist%C9%99yir%C9%99m."
+             target="_blank" rel="noopener">WhatsApp-da yazın</a>
+        </div>
       </div>
       {% endfor %}
     </div>
 
+    {% if destinations %}
     <div style="text-align:center;margin-top:34px">
       <a class="btn btn-ink btn-lg" href="{% url 'landing' %}">Bütün marşrutları axtar →</a>
     </div>
+    {% endif %}
   </div>
 </section>
 
